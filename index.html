@@ -78,6 +78,7 @@
   <button id='pause'>PAUSE</button>
   <button id='resume'>RESUME</button>
   <button id='stop'>STOP</button>
+  <button id="helpBtn" class="help-btn" type="button" aria-haspopup="dialog" aria-controls="helpDialog" aria-expanded="false">?</button>
 
   <!-- Mini HUD (top-right) -->
   <div id="miniHud" class="mini-hud" aria-live="polite">
@@ -91,6 +92,18 @@
 
 <div class='stage'>
   <div id='bars' class='bars'></div>
+  <div id="emptyState" class="empty-state" aria-live="polite">
+  <div class="empty-box">
+    <div class="empty-illu" aria-hidden="true">
+      <div class="e-bar e1"></div>
+      <div class="e-bar e2"></div>
+      <div class="e-bar e3"></div>
+      <div class="e-q">?</div>
+    </div>
+    <div class="empty-title">알고리즘을 선택해 주세요</div>
+    <div class="empty-desc">위에서 정렬 알고리즘을 고른 뒤 GO를 누르면 시작됩니다.</div>
+  </div>
+</div>
 </div>
 
 <!-- Bar Tooltip -->
@@ -98,6 +111,40 @@
   <div class="tt__title" id="ttTitle">-</div>
   <div class="tt__meta" id="ttMeta">-</div>
   <div class="tt__tags" id="ttTags"></div>
+</div>
+
+<div id="helpBackdrop" class="help-backdrop" hidden></div>
+
+<div id="helpDialog" class="help-dialog" hidden role="dialog" aria-modal="true" aria-label="도움말">
+  <div class="help-dialog__head">
+    <div class="help-dialog__title">도움말</div>
+    <button id="helpClose" class="help-close" type="button">닫기</button>
+  </div>
+
+  <div class="help-dialog__body">
+    <div class="help-section">
+      <div class="help-k">기본 조작</div>
+      <ul class="help-list">
+        <li>RANDOM: 데이터 새로 생성</li>
+        <li>GO: 정렬 시작</li>
+        <li>PAUSE / RESUME / STOP: 실행 제어</li>
+        <li>DESC: 내림차순 토글</li>
+      </ul>
+    </div>
+
+    <div class="help-section">
+      <div class="help-k">단축키</div>
+      <ul class="help-list">
+        <li><b>R</b>: RANDOM</li>
+        <li><b>G</b> 또는 <b>Enter</b>: GO</li>
+        <li><b>Space</b>: PAUSE / RESUME 토글</li>
+        <li><b>S</b>: STOP</li>
+        <li><b>D</b>: DESC 토글</li>
+        <li><b>?</b>: 도움말 열기/닫기</li>
+      </ul>
+      <div class="help-note">입력/셀렉트에 포커스가 있을 땐 단축키가 동작하지 않습니다.</div>
+    </div>
+  </div>
 </div>
 
 <script src='js/core/registry.js'></script>

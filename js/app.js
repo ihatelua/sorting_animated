@@ -9,6 +9,7 @@ const stopBtn = document.getElementById("stop");
 const countSlider = document.getElementById("count");
 const algoSelect = document.getElementById("algo");
 const dirToggle = document.getElementById("direction");
+const speed = document.getElementById("speed");
 
 // 카드 UI
 const algoCard = document.getElementById("algoCard");
@@ -39,6 +40,36 @@ const ALGO_INFO = {
   tim:      { title:"팀 정렬(TimSort, 교육용)", meta:"실전: O(n log n) / 안정적: O", desc:"이미 정렬된 ‘런(run)’을 활용해 효율을 높이는 실전 정렬입니다. 여기서는 런 탐지/확장 + 병합 흐름을 교육용으로 단순화해 보여줍니다." },
 };
 
+const helpBtn = document.getElementById("helpBtn");
+const helpDialog = document.getElementById("helpDialog");
+const helpBackdrop = document.getElementById("helpBackdrop");
+const helpClose = document.getElementById("helpClose");
+
+function openHelp(){
+  if(!helpDialog || !helpBackdrop || !helpBtn) return;
+  helpDialog.hidden = false;
+  helpBackdrop.hidden = false;
+  helpBtn.setAttribute("aria-expanded", "true");
+}
+function closeHelp(){
+  if(!helpDialog || !helpBackdrop || !helpBtn) return;
+  helpDialog.hidden = true;
+  helpBackdrop.hidden = true;
+  helpBtn.setAttribute("aria-expanded", "false");
+}
+
+helpBtn?.addEventListener("click", () => {
+  if(helpDialog?.hidden) openHelp();
+  else closeHelp();
+});
+helpClose?.addEventListener("click", closeHelp);
+helpBackdrop?.addEventListener("click", closeHelp);
+
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape") closeHelp();
+});
+
+
 function setCardState(state, statusText){
   algoCard.dataset.state = state;
   algoStatus.textContent = statusText;
@@ -50,7 +81,6 @@ function setCardState(state, statusText){
 function updateAlgoCard(){
   const id = algoSelect.value;
 
-  // ✅ 선택 전(placeholder) 상태
   if(!id){
     algoTitle.textContent = "알고리즘";
     algoMeta.textContent = "복잡도: - / 안정성: -";
@@ -65,19 +95,19 @@ function updateAlgoCard(){
 }
 
 
+
 function fillAlgoOptions(){
   const list = SortRegistry.list();
   algoSelect.innerHTML = "";
 
-  // ✅ 맨 위: '선택' (초기 기본 선택)
+  // ✅ 맨 위 '선택'
   const placeholder = document.createElement("option");
   placeholder.value = "";
   placeholder.textContent = "선택";
   placeholder.selected = true;
-  placeholder.disabled = true; // 원하면 disabled 빼도 됨
+  placeholder.disabled = true;
   algoSelect.appendChild(placeholder);
 
-  // 나머지 옵션
   for(const a of list){
     const opt = document.createElement("option");
     opt.value = a.id;
@@ -85,10 +115,20 @@ function fillAlgoOptions(){
     algoSelect.appendChild(opt);
   }
 
-  // ✅ 초기 상태 카드/ HUD 정리
-  updateAlgoCard();                 // 아래 2)에서 빈 값 처리 추가할 예정
+  updateAlgoCard();
   setCardState("idle", "대기 중");
   window.UIExtras?.setHudAlgo?.("선택");
+  updateEmptyState();
+}
+
+const emptyState = document.getElementById("emptyState");
+
+function updateEmptyState(){
+  if(!emptyState) return;
+
+  // algo 미선택이면 show, 선택/실행 중이면 hide
+  const show = (!algoSelect.value) && !running;
+  emptyState.classList.toggle("show", show);
 }
 
 
@@ -124,6 +164,7 @@ function generateRandom(){
   window.SortPoints?.bind?.(bars);
   window.SortPoints?.clearAll?.();
 
+  updateEmptyState();
 }
 
 // 버튼 상태 관리
@@ -147,6 +188,7 @@ algoSelect.onchange = () => {
   updateAlgoCard();
   window.UIExtras?.setHudAlgo?.(algoSelect.selectedOptions?.[0]?.textContent || algoSelect.value);
   if(!running) setCardState("idle", "대기 중");
+  updateEmptyState();
 };
 
 randomBtn.onclick = generateRandom;
@@ -186,6 +228,7 @@ goBtn.onclick = async () => {
   running = true;
   SortController.reset();
   clearMarks(bars);
+  updateEmptyState();
 
   setControlsEnabled(false);
   setRunButtons();
@@ -240,6 +283,63 @@ speed.addEventListener('input', () => {
   window.UIExtras?.setHudSpeed?.(getDelay());
 });
 
+function isTypingTarget(el){
+  if(!el) return false;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
+document.addEventListener("keydown", (e) => {
+  if(isTypingTarget(document.activeElement)) return;
+
+  const key = e.key;
+
+  // 도움말
+  if(key === "?" ){
+    e.preventDefault();
+    if(helpDialog?.hidden) openHelp(); else closeHelp();
+    return;
+  }
+
+  // RANDOM
+  if(key === "r" || key === "R"){
+    e.preventDefault();
+    randomBtn.click();
+    return;
+  }
+
+  // GO
+  if(key === "g" || key === "G" || key === "Enter"){
+    e.preventDefault();
+    goBtn.click();
+    return;
+  }
+
+  // STOP
+  if(key === "s" || key === "S"){
+    e.preventDefault();
+    stopBtn.click();
+    return;
+  }
+
+  // DESC
+  if(key === "d" || key === "D"){
+    e.preventDefault();
+    dirToggle.checked = !dirToggle.checked;
+    dirToggle.dispatchEvent(new Event("change"));
+    return;
+  }
+
+  // Space: pause/resume 토글
+  if(key === " "){
+    e.preventDefault();
+    if(!running) return;
+    if(SortController.isPaused()) resumeBtn.click();
+    else pauseBtn.click();
+  }
+});
+
+
 // 초기 UI
 fillAlgoOptions();
 
@@ -252,3 +352,4 @@ window.UIExtras?.init?.({
 
 generateRandom();
 setRunButtons();
+updateEmptyState();
