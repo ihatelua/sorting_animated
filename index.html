@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang='ko'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1' />
+  <title>Sorting Visualizer</title>
+  <link rel='stylesheet' href='css/main.css' />
+  <link rel='stylesheet' href='css/controls.css' />
+</head>
+<body>
+
+<header class='topbar'>Sorting Visualizer</header>
+
+<section class='algo-card' id='algoCard'>
+  <div class='algo-card__head'>
+    <div>
+      <div class='algo-card__title' id='algoTitle'>알고리즘</div>
+      <div class='algo-card__status' id='algoStatus'>대기 중</div>
+    </div>
+    <div class='algo-card__meta' id='algoMeta'>복잡도: - / 안정성: -</div>
+  </div>
+
+  <div class='algo-card__desc' id='algoDesc'>
+    알고리즘을 선택하면 여기 설명이 표시됩니다.
+  </div>
+
+  <!-- 추가: 실시간 카운터/진행률 패널 -->
+  <div class="stats" id="stats">
+    <div class="stat">
+      <div class="stat__k">비교</div>
+      <div class="stat__v" id="statCompare">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat__k">스왑</div>
+      <div class="stat__v" id="statSwap">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat__k">WRITE</div>
+      <div class="stat__v" id="statWrite">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat__k">패스</div>
+      <div class="stat__v" id="statPass">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat__k">경과</div>
+      <div class="stat__v" id="statElapsed">00:00.0</div>
+    </div>
+    <div class="stat stat--wide">
+      <div class="stat__k">진행률</div>
+      <div class="stat__v"><span id="statProgressText">0%</span></div>
+      <div class="progress" aria-label="정렬 진행률">
+        <div class="progress__bar" id="statProgressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="point-hint" id="pointHint" aria-live="polite"></div>
+
+</section>
+
+<section class='controls'>
+  <select id='algo'></select>
+  <button id='random'>RANDOM</button>
+  <label>
+    COUNT
+    <input id='count' type='range' min='5' max='40' value='20' />
+  </label>
+  <label>
+    SPEED
+    <input id='speed' type='range' min='0' max='100' value='55' />
+  </label>
+  <label class='toggle'>
+    DESC
+    <input id='direction' type='checkbox' />
+  </label>
+  <button id='go'>GO</button>
+  <button id='pause'>PAUSE</button>
+  <button id='resume'>RESUME</button>
+  <button id='stop'>STOP</button>
+</section>
+
+<div class='stage'>
+  <div id='bars' class='bars'></div>
+</div>
+
+<script src='js/core/registry.js'></script>
+<script src='js/core/animation.js'></script>
+
+<script src='js/core/stats.js'></script>
+<script src='js/core/points.js'></script>
+<script src='js/core/bars.js'></script>
+
+
+<script src='js/algorithms/swap.js'></script>
+<script src='js/algorithms/heap.js'></script>
+<script src='js/algorithms/write.js'></script>
+<script src='js/algorithms/advanced.js'></script>
+
+<script src='js/app.js'></script>
+
+</body>
+</html>
