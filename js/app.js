@@ -49,26 +49,48 @@ function setCardState(state, statusText){
 
 function updateAlgoCard(){
   const id = algoSelect.value;
+
+  // ✅ 선택 전(placeholder) 상태
+  if(!id){
+    algoTitle.textContent = "알고리즘";
+    algoMeta.textContent = "복잡도: - / 안정성: -";
+    algoDesc.textContent = "알고리즘을 선택하면 여기 설명이 표시됩니다.";
+    return;
+  }
+
   const info = ALGO_INFO[id] || { title:"알고리즘", meta:"복잡도: - / 안정성: -", desc:"설명이 없습니다." };
   algoTitle.textContent = info.title;
   algoMeta.textContent = info.meta;
   algoDesc.textContent = info.desc;
 }
 
+
 function fillAlgoOptions(){
   const list = SortRegistry.list();
   algoSelect.innerHTML = "";
+
+  // ✅ 맨 위: '선택' (초기 기본 선택)
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "선택";
+  placeholder.selected = true;
+  placeholder.disabled = true; // 원하면 disabled 빼도 됨
+  algoSelect.appendChild(placeholder);
+
+  // 나머지 옵션
   for(const a of list){
     const opt = document.createElement("option");
     opt.value = a.id;
     opt.textContent = a.name;
     algoSelect.appendChild(opt);
   }
-  // 기본값
-  algoSelect.value = "heap";
-  updateAlgoCard();
+
+  // ✅ 초기 상태 카드/ HUD 정리
+  updateAlgoCard();                 // 아래 2)에서 빈 값 처리 추가할 예정
   setCardState("idle", "대기 중");
+  window.UIExtras?.setHudAlgo?.("선택");
 }
+
 
 function generateRandom(){
   if(running) return;
@@ -123,6 +145,7 @@ function setRunButtons(){
 dirToggle.onchange = e => DESC = e.target.checked;
 algoSelect.onchange = () => {
   updateAlgoCard();
+  window.UIExtras?.setHudAlgo?.(algoSelect.selectedOptions?.[0]?.textContent || algoSelect.value);
   if(!running) setCardState("idle", "대기 중");
 };
 
@@ -133,6 +156,7 @@ pauseBtn.onclick = () => {
   if(!running) return;
   SortController.pause();
   window.SortStats?.pause?.();
+  window.UIExtras?.setHudState?.(SortController.isPaused() ? 'PAUSED' : 'RUNNING');
   setCardState("paused", "일시정지");
 };
 
@@ -146,11 +170,18 @@ resumeBtn.onclick = () => {
 stopBtn.onclick = () => {
   if(!running) return;
   SortController.stop();
+  window.UIExtras?.setHudState?.('STOPPED');
   setCardState("stopped", "중지됨");
 };
 
 goBtn.onclick = async () => {
   if(running) return;
+
+  // ✅ 선택 안 했으면 실행 금지
+  if(!algoSelect.value){
+    alert("정렬 알고리즘을 선택해 주세요.");
+    return;
+  }
 
   running = true;
   SortController.reset();
@@ -170,6 +201,7 @@ goBtn.onclick = async () => {
   
   window.SortPoints?.bind?.(bars);
   window.SortPoints?.clearAll?.();
+  window.UIExtras?.setHudState?.('RUNNING');
 
 
   try{
@@ -182,6 +214,7 @@ goBtn.onclick = async () => {
       window.SortStats?.stop?.({ isStopped: false, isFinished: true });
       window.SortPoints?.text?.('정렬 완료');
       window.SortPoints?.heap?.clear?.(); // 힙 존만 쓰는 경우 남는거 방지
+      window.UIExtras?.setHudState?.('DONE');
     }
   } catch (e) {
     // STOP으로 인해 끊긴 경우
@@ -203,7 +236,19 @@ goBtn.onclick = async () => {
   }
 };
 
+speed.addEventListener('input', () => {
+  window.UIExtras?.setHudSpeed?.(getDelay());
+});
+
 // 초기 UI
 fillAlgoOptions();
+
+window.UIExtras?.init?.({
+  barsEl: bars,
+  algoText: (algoSelect?.selectedOptions?.[0]?.textContent || algoSelect?.value || '-'),
+  speedMs: (typeof getDelay === 'function' ? getDelay() : null),
+  state: 'IDLE'
+});
+
 generateRandom();
 setRunButtons();

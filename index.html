@@ -78,10 +78,26 @@
   <button id='pause'>PAUSE</button>
   <button id='resume'>RESUME</button>
   <button id='stop'>STOP</button>
+
+  <!-- Mini HUD (top-right) -->
+  <div id="miniHud" class="mini-hud" aria-live="polite">
+    <span class="hud__status" id="hudStatus">IDLE</span>
+    <span class="hud__sep">·</span>
+    <span class="hud__algo" id="hudAlgo">-</span>
+    <span class="hud__sep">·</span>
+    <span class="hud__speed" id="hudSpeed">-</span>
+  </div>
 </section>
 
 <div class='stage'>
   <div id='bars' class='bars'></div>
+</div>
+
+<!-- Bar Tooltip -->
+<div id="barTooltip" class="bar-tooltip" role="status" aria-hidden="true">
+  <div class="tt__title" id="ttTitle">-</div>
+  <div class="tt__meta" id="ttMeta">-</div>
+  <div class="tt__tags" id="ttTags"></div>
 </div>
 
 <script src='js/core/registry.js'></script>
@@ -89,6 +105,7 @@
 
 <script src='js/core/stats.js'></script>
 <script src='js/core/points.js'></script>
+<script src="js/core/ui_extras.js"></script>
 <script src='js/core/bars.js'></script>
 
 

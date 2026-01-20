@@ -342,3 +342,111 @@ body{
   border-radius: 10px;
 }
 
+/* ===== Mini HUD ===== */
+.mini-hud{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 10px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,0.75);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 34px rgba(15,23,42,0.10);
+  backdrop-filter: blur(10px);
+
+  font-size: 11px;
+  font-weight: 900;
+  color: rgba(15,23,42,0.78);
+}
+
+.mini-hud--inline{
+  margin-left: auto;       /* 오른쪽 끝으로 밀기 */
+  white-space: nowrap;
+}
+
+.hud__status{
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.18);
+  color: rgba(15,23,42,0.92);
+}
+
+.mini-hud[data-state="RUNNING"] .hud__status{
+  background: rgba(34,197,94,0.12);
+  border-color: rgba(34,197,94,0.18);
+}
+.mini-hud[data-state="PAUSED"] .hud__status{
+  background: rgba(245,158,11,0.14);
+  border-color: rgba(245,158,11,0.18);
+}
+.mini-hud[data-state="STOPPED"] .hud__status{
+  background: rgba(239,68,68,0.12);
+  border-color: rgba(239,68,68,0.18);
+}
+.mini-hud[data-state="DONE"] .hud__status{
+  background: rgba(99,102,241,0.12);
+  border-color: rgba(99,102,241,0.18);
+}
+
+.hud__sep{ opacity: 0.55; }
+.hud__algo, .hud__speed{ color: rgba(15,23,42,0.72); }
+
+/* ===== Bar Tooltip ===== */
+.bar-tooltip{
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+
+  min-width: 160px;
+  max-width: 240px;
+
+  padding: 10px 10px;
+  border-radius: 14px;
+
+  background: rgba(255,255,255,0.82);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 46px rgba(15,23,42,0.14);
+  backdrop-filter: blur(10px);
+
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.bar-tooltip.show{
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tt__title{
+  font-size: 12px;
+  font-weight: 900;
+  color: rgba(15,23,42,0.92);
+}
+
+.tt__meta{
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(15,23,42,0.66);
+}
+
+.tt__tags{
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tt-tag{
+  font-size: 10px;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(15,23,42,0.10);
+  background: rgba(255,255,255,0.60);
+  color: rgba(15,23,42,0.74);
+}
